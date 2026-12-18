@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  매일 아침 08:00 실행 (맥이 잠들어 있었으면 깨어난 직후 1회 실행).
+  설치:  cp deploy/com.medium-digest.plist ~/Library/LaunchAgents/
+         launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.medium-digest.plist
+  즉시 실행 테스트:  launchctl kickstart gui/$(id -u)/com.medium-digest
+  제거:  launchctl bootout gui/$(id -u)/com.medium-digest
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.medium-digest</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/hyunsookang/Projects/2026/scraping/target/release/medium-digest</string>
+    </array>
+    <!-- .env 를 여기서 읽는다 -->
+    <key>WorkingDirectory</key>
+    <string>/Users/hyunsookang/Projects/2026/scraping</string>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/hyunsookang/Projects/2026/scraping/logs/medium-digest.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/hyunsookang/Projects/2026/scraping/logs/medium-digest.log</string>
+</dict>
+</plist>
