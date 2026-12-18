@@ -1,0 +1,30 @@
+name: Medium 데일리 다이제스트
+
+on:
+  schedule:
+    # 매일 08:30 KST (= 전날 23:30 UTC). GitHub 예약 실행은 몇 분~수십 분 늦을 수 있다.
+    - cron: "30 23 * * *"
+  workflow_dispatch: # Actions 탭에서 수동 실행
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MEDIUM_FEEDS: tag/react,tag/software-engineering,tag/data-science
+      LOOKBACK_HOURS: "24"
+      MAX_ARTICLES: "20"
+      GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run --release --locked
