@@ -2,8 +2,9 @@ name: Medium 데일리 다이제스트
 
 on:
   schedule:
-    # 매일 08:30 KST (= 전날 23:30 UTC). GitHub 예약 실행은 몇 분~수십 분 늦을 수 있다.
-    - cron: "30 23 * * *"
+    # 08:30 KST 전송이 목표. GitHub 예약 실행은 몇 시간씩 늦게 시작되기도 해서
+    # 05:17 KST (= 20:17 UTC)에 미리 걸어 두고, 아래 대기 단계에서 시각을 맞춘다.
+    - cron: "17 20 * * *"
   workflow_dispatch: # Actions 탭에서 수동 실행
 
 permissions:
@@ -16,15 +17,25 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 240 # 대기(최대 약 3시간 10분) 포함
     env:
       MEDIUM_FEEDS: tag/react,tag/software-engineering,tag/data-science
       LOOKBACK_HOURS: "24"
-      MAX_ARTICLES: "20"
+      MAX_ARTICLES: "10"
       GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: 08:28 KST 까지 대기 (요약에 1~2분 걸림)
+        if: github.event_name == 'schedule'
+        run: |
+          wait=$(( $(date -u -d '23:28' +%s) - $(date -u +%s) ))
+          # 이미 지났거나 UTC 자정을 넘겨 시작했으면(남은 시간이 4시간 초과) 바로 보낸다.
+          if [ "$wait" -gt 0 ] && [ "$wait" -le 14400 ]; then
+            echo "${wait}초 대기"
+            sleep "$wait"
+          fi
       - run: cargo run --release --locked

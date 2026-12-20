@@ -56,7 +56,7 @@ fn main() -> Result<()> {
         }),
         max_articles: match env::var("MAX_ARTICLES") {
             Ok(max) => max.parse().context("MAX_ARTICLES 는 숫자여야 합니다")?,
-            Err(_) => 20,
+            Err(_) => 10,
         },
     };
 
